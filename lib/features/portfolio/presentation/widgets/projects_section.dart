@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_skeletonizer.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../../../core/widgets/tech_tag.dart';
 import '../../domain/entities/project.dart';
@@ -21,11 +22,9 @@ class ProjectsSection extends StatelessWidget {
     return BlocBuilder<ProjectCubit, ProjectState>(
       builder: (context, state) {
         return switch (state) {
-          ProjectLoading() || ProjectInitial() => const Center(
-            child: Padding(
-              padding: EdgeInsets.all(48),
-              child: CircularProgressIndicator(color: AppColors.primary),
-            ),
+          ProjectLoading() || ProjectInitial() => AppSkeletonizer(
+            enabled: true,
+            child: _ProjectsContent(projects: _placeholderProjects),
           ),
           ProjectError(:final message) => Center(
             child: Padding(
@@ -485,3 +484,34 @@ class _LinkButtonState extends State<_LinkButton> {
     }
   }
 }
+
+const _placeholderProjects = [
+  Project(
+    id: 1,
+    title: 'Featured Mobile Application',
+    description:
+        'A production-ready Flutter application built with Clean Architecture, responsive UI, and real-time backend integration.',
+    tags: ['Flutter', 'Dart', 'Supabase', 'Bloc'],
+    color: '#B45309',
+    githubUrl: 'https://github.com',
+    playStoreUrl: 'https://play.google.com',
+  ),
+  Project(
+    id: 2,
+    title: 'E-Commerce & Booking Platform',
+    description:
+        'Cross-platform mobile experience with smooth animations, caching, and seamless checkout workflows.',
+    tags: ['Flutter', 'Firebase', 'REST API'],
+    color: '#1A120B',
+    githubUrl: 'https://github.com',
+  ),
+  Project(
+    id: 3,
+    title: 'Real-Time Chat & Services App',
+    description:
+        'Scalable architecture supporting instant messaging, push notifications, and offline synchronization.',
+    tags: ['Flutter', 'Clean Architecture', 'Cubit'],
+    color: '#D97706',
+    appStoreUrl: 'https://apps.apple.com',
+  ),
+];

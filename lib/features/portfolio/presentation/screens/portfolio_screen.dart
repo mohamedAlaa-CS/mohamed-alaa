@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_skeletonizer.dart';
 import '../../domain/entities/profile.dart';
 import '../cubit/about_cubit.dart';
 import '../cubit/experience_cubit.dart';
@@ -14,7 +15,6 @@ import '../widgets/contact_section.dart';
 import '../widgets/experience_section.dart';
 import '../widgets/footer_section.dart';
 import '../widgets/hero_section.dart';
-import '../widgets/loading_screen.dart';
 import '../widgets/nav_bar.dart';
 import '../widgets/projects_section.dart';
 import '../widgets/skills_section.dart';
@@ -71,7 +71,9 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           switchOutCurve: Curves.easeIn,
           child: switch (state) {
             ProfileLoading() ||
-            ProfileInitial() => const LoadingScreen(key: ValueKey('loading')),
+            ProfileInitial() => const _PortfolioLoadingSkeleton(
+              key: ValueKey('loading'),
+            ),
             ProfileError(:final message) => _ErrorView(
               key: const ValueKey('error'),
               message: message,
@@ -421,6 +423,47 @@ class _BackToTopButtonState extends State<_BackToTopButton> {
             size: 24,
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _PortfolioLoadingSkeleton extends StatelessWidget {
+  const _PortfolioLoadingSkeleton({super.key});
+
+  static const _placeholderProfile = Profile(
+    name: 'Mohamed Alaa',
+    role: 'Senior Flutter Developer',
+    bio:
+        'Crafting clean, responsive, and high-performance mobile and web applications with Flutter, Clean Architecture, and modern state management.',
+    email: 'mohamed@example.com',
+    githubUrl: 'https://github.com',
+    linkedinUrl: 'https://linkedin.com',
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Stack(
+        children: [
+          const _BackgroundDecoration(),
+          SingleChildScrollView(
+            physics: const NeverScrollableScrollPhysics(),
+            child: Column(
+              children: const [
+                SizedBox(height: 72),
+                AppSkeletonizer(
+                  enabled: true,
+                  child: Center(
+                    child: HeroSection(profile: _placeholderProfile),
+                  ),
+                ),
+                _SectionWrapper(child: AboutSection()),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

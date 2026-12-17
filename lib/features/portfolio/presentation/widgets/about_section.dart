@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_skeletonizer.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../domain/entities/about_info.dart';
 import '../cubit/about_cubit.dart';
@@ -26,10 +27,11 @@ class AboutSection extends StatelessWidget {
     return BlocBuilder<AboutCubit, AboutState>(
       builder: (context, state) {
         return switch (state) {
-          AboutLoading() || AboutInitial() => const Center(
-            child: Padding(
-              padding: EdgeInsets.all(48),
-              child: CircularProgressIndicator(color: AppColors.primary),
+          AboutLoading() || AboutInitial() => AppSkeletonizer(
+            enabled: true,
+            child: _AboutContent(
+              aboutInfo: _placeholderAboutInfo,
+              screenWidth: width,
             ),
           ),
           AboutError(:final message) => Center(
@@ -821,3 +823,23 @@ class _AnimatedCounterState extends State<_AnimatedCounter>
     );
   }
 }
+
+const _placeholderAboutInfo = AboutInfo(
+  title: 'Crafting clean and scalable Flutter applications',
+  description1:
+      'Building high-performance mobile and web applications with Clean Architecture, Cubit/Bloc state management, and modern responsive UI.',
+  description2:
+      'Focused on delivering production-ready apps with smooth animations and maintainable codebases.',
+  technologies: [
+    'Flutter',
+    'Dart',
+    'Firebase',
+    'Supabase',
+    'REST APIs',
+    'Clean Architecture',
+  ],
+  experienceYears: 3,
+  projectsCount: 12,
+  technologiesCount: 15,
+  clientsCount: 8,
+);

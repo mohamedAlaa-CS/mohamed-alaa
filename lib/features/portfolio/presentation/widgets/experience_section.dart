@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_skeletonizer.dart';
 import '../../../../core/widgets/section_heading.dart';
 import '../../domain/entities/experience.dart';
 import '../cubit/experience_cubit.dart';
@@ -21,10 +22,11 @@ class ExperienceSection extends StatelessWidget {
     return BlocBuilder<ExperienceCubit, ExperienceState>(
       builder: (context, state) {
         return switch (state) {
-          ExperienceLoading() || ExperienceInitial() => const Center(
-              child: Padding(
-                padding: EdgeInsets.all(48),
-                child: CircularProgressIndicator(color: AppColors.primary),
+          ExperienceLoading() || ExperienceInitial() => AppSkeletonizer(
+              enabled: true,
+              child: _ExperienceContent(
+                experiences: _placeholderExperiences,
+                isDesktop: isDesktop,
               ),
             ),
           ExperienceError(:final message) => Center(
@@ -335,3 +337,30 @@ class _TimelineEntryState extends State<_TimelineEntry> {
     );
   }
 }
+
+const _placeholderExperiences = [
+  Experience(
+    id: 'skeleton-1',
+    role: 'Senior Flutter Developer',
+    company: 'Tech Solutions Company',
+    period: '2024 – Present',
+    description:
+        'Leading mobile app architecture and delivering cross-platform Flutter applications with Clean Architecture and Cubit.',
+    highlights: [
+      'Architected modular features with strict layer separation',
+      'Integrated REST APIs, Firebase, and Supabase backends',
+    ],
+  ),
+  Experience(
+    id: 'skeleton-2',
+    role: 'Flutter Developer',
+    company: 'Software Studio',
+    period: '2022 – 2024',
+    description:
+        'Developed and published multiple production mobile apps for Android and iOS with responsive layouts.',
+    highlights: [
+      'Implemented smooth animations and custom design systems',
+      'Optimized app startup and state management performance',
+    ],
+  ),
+];
