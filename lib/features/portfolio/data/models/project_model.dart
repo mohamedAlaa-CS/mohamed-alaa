@@ -17,6 +17,17 @@ class ProjectModel extends Project {
   });
 
   factory ProjectModel.fromJson(Map<String, dynamic> json) {
+    final rawCoverUrl = (json['cover_image_url'] as String?)?.trim();
+    final rawScreenshots = json['screenshot_urls'];
+    final screenshotUrls =
+        rawScreenshots is List
+            ? rawScreenshots
+                .whereType<String>()
+                .map((e) => e.trim())
+                .where((e) => e.isNotEmpty)
+                .toList()
+            : <String>[];
+
     return ProjectModel(
       id: json['id'] as int? ?? 0,
       title: json['title'] as String? ?? '',
@@ -28,6 +39,9 @@ class ProjectModel extends Project {
       githubUrl: json['github_url'] as String?,
       playStoreUrl: json['play_store_url'] as String?,
       appStoreUrl: json['app_store_url'] as String?,
+      coverImageUrl:
+          (rawCoverUrl != null && rawCoverUrl.isNotEmpty) ? rawCoverUrl : null,
+      screenshotUrls: screenshotUrls,
     );
   }
 
@@ -36,6 +50,12 @@ class ProjectModel extends Project {
     List<String> screenshotUrls = const [],
     bool mediaUnavailable = false,
   }) {
+    final resolvedCover = this.coverImageUrl ?? coverImageUrl;
+    final resolvedScreenshots =
+        this.screenshotUrls.isNotEmpty ? this.screenshotUrls : screenshotUrls;
+    final hasAnyMedia =
+        resolvedCover != null || resolvedScreenshots.isNotEmpty;
+
     return ProjectModel(
       id: id,
       title: title,
@@ -45,9 +65,9 @@ class ProjectModel extends Project {
       githubUrl: githubUrl,
       playStoreUrl: playStoreUrl,
       appStoreUrl: appStoreUrl,
-      coverImageUrl: coverImageUrl,
-      screenshotUrls: screenshotUrls,
-      mediaUnavailable: mediaUnavailable,
+      coverImageUrl: resolvedCover,
+      screenshotUrls: resolvedScreenshots,
+      mediaUnavailable: hasAnyMedia ? false : mediaUnavailable,
     );
   }
 }

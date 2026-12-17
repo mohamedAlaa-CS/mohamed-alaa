@@ -30,6 +30,10 @@ class ProjectRepositoryImpl implements ProjectRepository {
 
       return Future.wait(
         projects.map((project) async {
+          final hasSupabaseCover = project.coverImageUrl != null;
+          final hasSupabaseScreenshots = project.screenshotUrls.isNotEmpty;
+          if (hasSupabaseCover && hasSupabaseScreenshots) return project;
+
           final appStoreUrl = project.appStoreUrl;
           if (appStoreUrl == null || appStoreUrl.isEmpty) return project;
 

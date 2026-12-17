@@ -10,6 +10,7 @@ import '../../../../core/widgets/tech_tag.dart';
 import '../../domain/entities/project.dart';
 import '../cubit/project_cubit.dart';
 import '../cubit/project_state.dart';
+import 'project_image_preview_dialog.dart';
 
 /// Featured projects section — fully responsive grid, no fixed aspect ratio.
 class ProjectsSection extends StatelessWidget {
@@ -188,6 +189,14 @@ class _ProjectCardState extends State<_ProjectCard> {
                     url: project.coverImageUrl!,
                     width: 52,
                     height: 52,
+                    onTap: () => ProjectImagePreviewDialog.show(
+                      context,
+                      title: project.title,
+                      imageUrls: [
+                        project.coverImageUrl!,
+                        ...project.screenshotUrls,
+                      ],
+                    ),
                   ),
                   const SizedBox(width: 12),
                 ],
@@ -223,6 +232,12 @@ class _ProjectCardState extends State<_ProjectCard> {
                         url: project.screenshotUrls[index],
                         width: 100,
                         height: 176,
+                        onTap: () => ProjectImagePreviewDialog.show(
+                          context,
+                          title: project.title,
+                          imageUrls: project.screenshotUrls,
+                          initialIndex: index,
+                        ),
                       ),
                 ),
               ),
@@ -359,15 +374,17 @@ class _ProjectImage extends StatelessWidget {
     required this.url,
     required this.width,
     required this.height,
+    this.onTap,
   });
 
   final String url;
   final double width;
   final double height;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
+    final image = ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: Image.network(
         url,
@@ -384,6 +401,16 @@ class _ProjectImage extends StatelessWidget {
             color: AppColors.onSurfaceVariant,
           ),
         ),
+      ),
+    );
+
+    if (onTap == null) return image;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: image,
       ),
     );
   }
