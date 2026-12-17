@@ -12,6 +12,7 @@ import 'features/portfolio/presentation/cubit/profile_cubit.dart';
 import 'features/portfolio/presentation/cubit/project_cubit.dart';
 import 'features/portfolio/presentation/screens/portfolio_screen.dart';
 
+/// add images to projects
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(
@@ -32,15 +33,9 @@ class MyApp extends StatelessWidget {
         BlocProvider<ProfileCubit>(
           create: (_) => di.sl<ProfileCubit>()..fetchProfile(),
         ),
-        BlocProvider<AboutCubit>(
-          create: (_) => di.sl<AboutCubit>(),
-        ),
-        BlocProvider<ExperienceCubit>(
-          create: (_) => di.sl<ExperienceCubit>(),
-        ),
-        BlocProvider<ProjectCubit>(
-          create: (_) => di.sl<ProjectCubit>(),
-        ),
+        BlocProvider<AboutCubit>(create: (_) => di.sl<AboutCubit>()),
+        BlocProvider<ExperienceCubit>(create: (_) => di.sl<ExperienceCubit>()),
+        BlocProvider<ProjectCubit>(create: (_) => di.sl<ProjectCubit>()),
         BlocProvider<ContactCubit>(create: (_) => di.sl<ContactCubit>()),
       ],
       child: MaterialApp(
