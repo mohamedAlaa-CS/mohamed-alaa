@@ -10,6 +10,7 @@ import '../../../../core/widgets/tech_tag.dart';
 import '../../domain/entities/project.dart';
 import '../cubit/project_cubit.dart';
 import '../cubit/project_state.dart';
+import 'project_image_preview_dialog.dart';
 
 /// Featured projects section — fully responsive grid, no fixed aspect ratio.
 class ProjectsSection extends StatelessWidget {
@@ -183,6 +184,22 @@ class _ProjectCardState extends State<_ProjectCard> {
             // Header: accent bar + title
             Row(
               children: [
+                if (project.coverImageUrl != null) ...[
+                  _ProjectImage(
+                    url: project.coverImageUrl!,
+                    width: 52,
+                    height: 52,
+                    onTap: () => ProjectImagePreviewDialog.show(
+                      context,
+                      title: project.title,
+                      imageUrls: [
+                        project.coverImageUrl!,
+                        ...project.screenshotUrls,
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
                 Container(
                   width: 4,
                   height: 28,
@@ -202,6 +219,47 @@ class _ProjectCardState extends State<_ProjectCard> {
                 ),
               ],
             ),
+            if (project.screenshotUrls.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 176,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: project.screenshotUrls.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
+                  itemBuilder:
+                      (context, index) => _ProjectImage(
+                        url: project.screenshotUrls[index],
+                        width: 100,
+                        height: 176,
+                        onTap: () => ProjectImagePreviewDialog.show(
+                          context,
+                          title: project.title,
+                          imageUrls: project.screenshotUrls,
+                          initialIndex: index,
+                        ),
+                      ),
+                ),
+              ),
+            ] else if (project.mediaUnavailable) ...[
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.image_not_supported_outlined,
+                    color: AppColors.onSurfaceVariant,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'App Store images unavailable',
+                    style: AppTextStyles.labelSmall.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 14),
             // Description and Tags wrapped in AnimatedSize
             AnimatedSize(
@@ -306,6 +364,53 @@ class _ProjectCardState extends State<_ProjectCard> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ProjectImage extends StatelessWidget {
+  const _ProjectImage({
+    required this.url,
+    required this.width,
+    required this.height,
+    this.onTap,
+  });
+
+  final String url;
+  final double width;
+  final double height;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Image.network(
+        url,
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => Container(
+          width: width,
+          height: height,
+          color: AppColors.surfaceVariant,
+          alignment: Alignment.center,
+          child: const Icon(
+            Icons.broken_image_outlined,
+            color: AppColors.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+
+    if (onTap == null) return image;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: image,
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/portfolio/data/repositories/about_repository_impl.dart';
@@ -6,6 +7,7 @@ import '../../features/portfolio/data/repositories/contact_repository_impl.dart'
 import '../../features/portfolio/data/repositories/experience_repository_impl.dart';
 import '../../features/portfolio/data/repositories/profile_repository_impl.dart';
 import '../../features/portfolio/data/repositories/project_repository_impl.dart';
+import '../../features/portfolio/data/services/app_store_media_service.dart';
 import '../../features/portfolio/domain/repositories/about_repository.dart';
 import '../../features/portfolio/domain/repositories/contact_repository.dart';
 import '../../features/portfolio/domain/repositories/experience_repository.dart';
@@ -29,8 +31,12 @@ Future<void> init() async {
   sl.registerLazySingleton<SupabaseClient>(
     () => Supabase.instance.client,
   );
+  sl.registerLazySingleton<http.Client>(() => http.Client());
 
   // ── Data ──────────────────────────────────────────────────────────────────
+  sl.registerLazySingleton<AppStoreMediaService>(
+    () => AppStoreMediaService(sl()),
+  );
   sl.registerLazySingleton<ProfileRepository>(
     () => ProfileRepositoryImpl(sl()),
   );
@@ -41,7 +47,7 @@ Future<void> init() async {
     () => ExperienceRepositoryImpl(sl()),
   );
   sl.registerLazySingleton<ProjectRepository>(
-    () => ProjectRepositoryImpl(sl()),
+    () => ProjectRepositoryImpl(sl(), sl()),
   );
   sl.registerLazySingleton<ContactRepository>(
     () => const ContactRepositoryImpl(
