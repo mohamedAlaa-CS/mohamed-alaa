@@ -11,6 +11,9 @@ class ProjectModel extends Project {
     super.githubUrl,
     super.playStoreUrl,
     super.appStoreUrl,
+    super.coverImageUrl,
+    super.screenshotUrls,
+    super.mediaUnavailable,
   });
 
   factory ProjectModel.fromJson(Map<String, dynamic> json) {
@@ -18,14 +21,33 @@ class ProjectModel extends Project {
       id: json['id'] as int? ?? 0,
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
-      tags: (json['tags'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
+      tags:
+          (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
           [],
       color: json['color'] as String? ?? '#6C63FF',
       githubUrl: json['github_url'] as String?,
       playStoreUrl: json['play_store_url'] as String?,
       appStoreUrl: json['app_store_url'] as String?,
+    );
+  }
+
+  ProjectModel withAppStoreMedia({
+    String? coverImageUrl,
+    List<String> screenshotUrls = const [],
+    bool mediaUnavailable = false,
+  }) {
+    return ProjectModel(
+      id: id,
+      title: title,
+      description: description,
+      tags: tags,
+      color: color,
+      githubUrl: githubUrl,
+      playStoreUrl: playStoreUrl,
+      appStoreUrl: appStoreUrl,
+      coverImageUrl: coverImageUrl,
+      screenshotUrls: screenshotUrls,
+      mediaUnavailable: mediaUnavailable,
     );
   }
 }

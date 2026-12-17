@@ -10,6 +10,9 @@ class Project {
     this.githubUrl,
     this.playStoreUrl,
     this.appStoreUrl,
+    this.coverImageUrl,
+    this.screenshotUrls = const [],
+    this.mediaUnavailable = false,
   });
 
   final int id;
@@ -20,4 +23,7 @@ class Project {
   final String? githubUrl;
   final String? playStoreUrl;
   final String? appStoreUrl;
+  final String? coverImageUrl;
+  final List<String> screenshotUrls;
+  final bool mediaUnavailable;
 }

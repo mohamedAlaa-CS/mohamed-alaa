@@ -183,6 +183,14 @@ class _ProjectCardState extends State<_ProjectCard> {
             // Header: accent bar + title
             Row(
               children: [
+                if (project.coverImageUrl != null) ...[
+                  _ProjectImage(
+                    url: project.coverImageUrl!,
+                    width: 52,
+                    height: 52,
+                  ),
+                  const SizedBox(width: 12),
+                ],
                 Container(
                   width: 4,
                   height: 28,
@@ -202,6 +210,41 @@ class _ProjectCardState extends State<_ProjectCard> {
                 ),
               ],
             ),
+            if (project.screenshotUrls.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 176,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: project.screenshotUrls.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
+                  itemBuilder:
+                      (context, index) => _ProjectImage(
+                        url: project.screenshotUrls[index],
+                        width: 100,
+                        height: 176,
+                      ),
+                ),
+              ),
+            ] else if (project.mediaUnavailable) ...[
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.image_not_supported_outlined,
+                    color: AppColors.onSurfaceVariant,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'App Store images unavailable',
+                    style: AppTextStyles.labelSmall.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 14),
             // Description and Tags wrapped in AnimatedSize
             AnimatedSize(
@@ -305,6 +348,41 @@ class _ProjectCardState extends State<_ProjectCard> {
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProjectImage extends StatelessWidget {
+  const _ProjectImage({
+    required this.url,
+    required this.width,
+    required this.height,
+  });
+
+  final String url;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Image.network(
+        url,
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => Container(
+          width: width,
+          height: height,
+          color: AppColors.surfaceVariant,
+          alignment: Alignment.center,
+          child: const Icon(
+            Icons.broken_image_outlined,
+            color: AppColors.onSurfaceVariant,
+          ),
         ),
       ),
     );
